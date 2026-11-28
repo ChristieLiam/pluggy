@@ -124,8 +124,7 @@ class HookCaller:
         """Get all registered hook implementations for this hook."""
         return self._hookimpls.copy()
 
-    def _add_hookimpl(self, hookimpl: HookImpl) -> None:
-        """Add an implementation to the callback chain."""
+    def _get_insertion_bounds(self, hookimpl: HookImpl) -> tuple[int, int]:
         for i, method in enumerate(self._hookimpls):
             if method.hookwrapper or method.wrapper:
                 splitpoint = i
@@ -133,9 +132,13 @@ class HookCaller:
         else:
             splitpoint = len(self._hookimpls)
         if hookimpl.hookwrapper or hookimpl.wrapper:
-            start, end = splitpoint, len(self._hookimpls)
-        else:
-            start, end = 0, splitpoint
+            return splitpoint, len(self._hookimpls)
+
+        return 0, splitpoint
+
+    def _add_hookimpl(self, hookimpl: HookImpl) -> None:
+        """Add an implementation to the callback chain."""
+        start, end = self._get_insertion_bounds(hookimpl)
 
         if hookimpl.trylast:
             self._hookimpls.insert(start, hookimpl)
