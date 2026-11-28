@@ -505,6 +505,13 @@ class PluginManager:
                             f"unknown hook {name!r} in plugin {hookimpl.plugin!r}",
                         )
 
+    def _should_skip_entrypoint(self, ep: Any, group: str, name: str | None) -> bool:
+        if ep.group != group:
+            return True
+        if name is not None and ep.name != name:
+            return True
+        return self.has_plugin(ep.name) or self.is_blocked(ep.name)
+
     def load_setuptools_entrypoints(self, group: str, name: str | None = None) -> int:
         """Load modules from querying the specified setuptools ``group``.
 
@@ -521,13 +528,7 @@ class PluginManager:
         count = 0
         for dist in list(importlib.metadata.distributions()):
             for ep in dist.entry_points:
-                if (
-                    ep.group != group
-                    or (name is not None and ep.name != name)
-                    # already registered
-                    or self.has_plugin(ep.name)
-                    or self.is_blocked(ep.name)
-                ):
+                if self._should_skip_entrypoint(ep, group, name):
                     continue
                 plugin = ep.load()
                 plugin_name = self.register(plugin, name=ep.name)
