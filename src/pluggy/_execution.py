@@ -73,6 +73,7 @@ def _raise_wrapfail(
         f"wrap_controller at {co.co_name!r} {co.co_filename}:{co.co_firstlineno} {msg}"
     )
 
+_TEARDOWN_WARNING_STACKLEVEL = 6
 
 def _warn_teardown_exception(
     hook_name: str, hook_impl: HookImpl, e: BaseException
@@ -83,7 +84,7 @@ def _warn_teardown_exception(
         f"{type(e).__name__}: {e}\n"
         f"For more information see https://pluggy.readthedocs.io/en/stable/api_reference.html#pluggy.PluggyTeardownRaisedWarning"
     )
-    warnings.warn(PluggyTeardownRaisedWarning(msg), stacklevel=6)
+    warnings.warn(PluggyTeardownRaisedWarning(msg), stacklevel=_TEARDOWN_WARNING_STACKLEVEL)
 
 
 def _multicall(
